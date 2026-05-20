@@ -1,0 +1,83 @@
+IPL BATTING STATS REPORT
+============================================================
+
+Batsman      : Kohli
+Runs         : 63
+Balls Faced  : 29
+Strike Rate  : 217.24
+4s / 6s      : 6 / 4
+Dot Ball %   : 24.1%
+Boundary %   : 34.5%
+Best Ball #      : 4
+Pressure Index   : 1.32 (F10=19 / L10=25)
+----------------------------------------
+Batsman      : Rohit
+Runs         : 58
+Balls Faced  : 29
+Strike Rate  : 200.0
+4s / 6s      : 5 / 4
+Dot Ball %   : 34.5%
+Boundary %   : 31.0%
+Best Ball #      : 1
+Pressure Index   : 0.75 (F10=24 / L10=18)
+----------------------------------------
+Batsman      : Dhoni
+Runs         : 50
+Balls Faced  : 29
+Strike Rate  : 172.41
+4s / 6s      : 4 / 3
+Dot Ball %   : 34.5%
+Boundary %   : 24.1%
+Best Ball #      : 8
+Pressure Index   : 1.27 (F10=15 / L10=19)
+----------------------------------------
+Batsman      : Warner
+Runs         : 68
+Balls Faced  : 29
+Strike Rate  : 234.48
+4s / 6s      : 6 / 5
+Dot Ball %   : 27.6%
+Boundary %   : 37.9%
+Best Ball #      : 2
+Pressure Index   : 1.0 (F10=24 / L10=24)
+----------------------------------------
+Batsman      : Gayle
+Runs         : 89
+Balls Faced  : 29
+Strike Rate  : 306.9
+4s / 6s      : 6 / 10
+Dot Ball %   : 27.6%
+Boundary %   : 55.2%
+Best Ball #      : 1
+Pressure Index   : 0.82 (F10=34 / L10=28)
+----------------------------------------
+Batsman      : Virat
+Runs         : 75
+Balls Faced  : 29
+Strike Rate  : 258.62
+4s / 6s      : 6 / 6
+Dot Ball %   : 20.7%
+Boundary %   : 41.4%
+Best Ball #      : 1
+Pressure Index   : 1.0 (F10=25 / L10=25)
+----------------------------------------
+Batsman      : Bumrah
+Runs         : 24
+Balls Faced  : 29
+Strike Rate  : 82.76
+4s / 6s      : 2 / 2
+Dot Ball %   : 72.4%
+Boundary %   : 13.8%
+Best Ball #      : 6
+Pressure Index   : 1.38 (F10=8 / L10=11)
+----------------------------------------
+Batsman      : Pant
+Runs         : 82
+Balls Faced  : 29
+Strike Rate  : 282.76
+4s / 6s      : 6 / 8
+Dot Ball %   : 27.6%
+Boundary %   : 48.3%
+Best Ball #      : 1
+Pressure Index   : 0.93 (F10=29 / L10=27)
+----------------------------------------

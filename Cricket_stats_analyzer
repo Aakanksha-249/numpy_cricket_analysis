@@ -1,0 +1,324 @@
+import numpy as np
+
+# Runs scored per ball for each batsman
+# 0=dot, 1=single, 2=two, 4=four, 6=six, -1=out (wicket ball)
+# We use -1 to mark dismissal ball — we'll filter these out
+
+kohli_balls = np.array([
+    4, 1, 0, 6, 1, 2, 0, 4, 1, 0,
+    1, 6, 4, 0, 1, 2, 4, 0, 1, 6,
+    1, 0, 4, 2, 1, 0, 6, 4, 1, -1
+])
+
+rohit_balls = np.array([
+    6, 0, 4, 1, 0, 2, 6, 1, 0, 4,
+    0, 1, 2, 0, 6, 4, 1, 0, 2, 1,
+    0, 4, 6, 0, 1, 0, 4, 2, 0, -1
+])
+
+dhoni_balls = np.array([
+    0, 1, 0, 2, 4, 0, 1, 6, 0, 1,
+    2, 0, 4, 1, 0, 6, 1, 2, 0, 4,
+    0, 1, 0, 6, 4, 1, 0, 2, 1, -1
+])
+
+warner_balls = np.array([
+    4, 6, 1, 0, 2, 4, 0, 1, 6, 0,
+    4, 1, 2, 0, 6, 4, 1, 0, 2, 4,
+    6, 0, 1, 4, 0, 2, 1, 6, 0, -1
+])
+
+gayle_balls = np.array([
+    6, 6, 0, 4, 1, 6, 0, 4, 6, 1,
+    0, 6, 4, 0, 6, 1, 0, 4, 6, 0,
+    1, 6, 0, 4, 6, 0, 1, 6, 4, -1
+])
+
+virat_balls = np.array([
+    6, 4, 1, 0, 2, 4, 1, 6, 0, 1,
+    4, 2, 0, 6, 1, 4, 0, 2, 6, 1,
+    4, 0, 6, 1, 2, 4, 0, 6, 1, -1
+])
+
+bumrah_balls = np.array([
+    0, 0, 1, 0, 0, 6, 0, 0, 1, 0,
+    0, 0, 4, 0, 0, 1, 0, 0, 0, 6,
+    0, 0, 0, 1, 0, 4, 0, 0, 0, -1
+])
+
+pant_balls = np.array([
+    6, 0, 6, 4, 1, 0, 6, 2, 4, 0,
+    6, 1, 0, 6, 4, 2, 0, 6, 1, 4,
+    0, 6, 4, 0, 1, 6, 2, 4, 0, -1
+])
+
+# store all batsman in a dict for easy looping
+batsmen = {
+    "Kohli":  kohli_balls,
+    "Rohit":  rohit_balls,
+    "Dhoni":  dhoni_balls,
+    "Warner": warner_balls,
+    "Gayle":  gayle_balls,
+    "Virat":  virat_balls,   
+    "Bumrah": bumrah_balls,  
+    "Pant":   pant_balls
+}
+
+
+#stats calculator function
+
+def calculate_stats(balls):
+    # filter out dismissal ball(-1) using boolean masking
+    valid_balls = balls[balls >= 0]
+
+    #total run scored (excludes dismissal ball)
+    runs = np.sum(valid_balls)
+
+    #balls faces (total deliveries excluding dismissal)
+    balls_faced = len(valid_balls)
+
+    # strike rate 
+    strike_rate = round((runs / balls_faced) * 100, 2)
+
+    #Highest score on a single ball (4 or 6)
+    highest_hit = np.max(valid_balls)
+
+    #count of boundaries
+    fours = np.sum(valid_balls == 4)
+    sixes = np.sum(valid_balls == 6)
+
+    #dot ball %
+    dots = np.sum(valid_balls == 0)
+    dot_pct = round((dots / balls_faced) * 100,1)
+
+    # Boundary % = balls that went for 4 or 6
+    boundaries    = fours + sixes
+    boundary_pct  = round((boundaries / balls_faced) * 100, 1)
+
+    # Average runs per non-dot ball
+    scoring_balls = valid_balls[valid_balls > 0]
+    scoring_avg   = round(np.mean(scoring_balls), 2) if len(scoring_balls) > 0 else 0
+
+    #Consistency Score (Low std = consistent, high std = erratic big-hitter)
+    consistency_score = round(float(np.std(valid_balls)),2)
+
+    #Best ball number(batsmen personal maximum run)
+    best_ball_num = int(np.argmax(valid_balls)) + 1
+
+    #Pressure Index(acceleration)
+    first_10_runs = int(np.sum(valid_balls[:10]))
+    last_10_runs = int(np.sum(valid_balls[-10:]))
+
+    #Avoid division by zero
+    if first_10_runs == 0:
+        pressure_index = round(float(last_10_runs),2)
+    else:
+        pressure_index = round(last_10_runs/first_10_runs,2)
+        
+    return {
+        "runs":         int(runs),
+        "balls_faced":  int(balls_faced),
+        "strike_rate":  float(strike_rate),
+        "highest_hit":  int(highest_hit),
+        "fours":        int(fours),
+        "sixes":        int(sixes),
+        "dot_pct":      float(dot_pct),
+        "boundary_pct": float(boundary_pct),
+        "scoring_avg":  float(scoring_avg),
+        "consistency_score":float(consistency_score), 
+        "best_ball_num":    int(best_ball_num),         
+        "pressure_index":   float(pressure_index),      
+        "first_10_runs":    first_10_runs,
+        "last_10_runs":     last_10_runs,
+        
+    }
+
+# Processing all batsmen and storing the results
+
+results = {}
+for name,balls in batsmen.items():
+    results[name] = calculate_stats(balls)
+
+
+#main batting scored card
+def print_scorecard(results):
+    #sorted by strike rate(highest first)
+    sorted_results = dict(
+        sorted(results.items(), key=lambda x: x[1]["strike_rate"], reverse=True)
+    )
+
+    print(f"\n{'='*90}")
+    print(f"{'IPL BATTING SCORECARD':^90}")
+    print(f"{'='*90}")
+    print(
+        f"{'Batsman':<10}"
+        f"{'Runs':>6}"
+        f"{'Balls':>7}"
+        f"{'SR':>8}"
+        f"{'4s':>5}"
+        f"{'6s':>5}"
+        f"{'Dot%':>7}"
+        f"{'Bndry%':>8}"
+        f"{'ScoreAvg':>10}"
+        f"{'Consist':>9}"    
+        f"{'BestBall':>10}"  
+        f"{'PressIdx':>10}"
+    )
+
+    print(f"{'-'*90}")
+
+    for name, s in sorted_results.items():
+        print(
+            f"{name:<10}"
+            f"{s['runs']:>6}"
+            f"{s['balls_faced']:>7}"
+            f"{s['strike_rate']:>8}"
+            f"{s['fours']:>5}"
+            f"{s['sixes']:>5}"
+            f"{s['dot_pct']:>6}%"
+            f"{s['boundary_pct']:>7}%"
+            f"{s['scoring_avg']:>10}"
+            f"{s['consistency_score']:>9}"
+            f"{'#'+str(s['best_ball_num']):>10}"
+            f"{s['pressure_index']:>10}"
+        )
+
+    print(f"{'='*90}")
+
+print_scorecard(results)
+
+#finding best performer
+def print_awards(results):
+    print(f"\n{'='*50}")
+    print(f"{'CATEGORY LEADERS':^50}")
+    print(f"{'='*50}")
+
+    #Highest strike rate
+    best_sr = max(results, key = lambda x: results[x]["strike_rate"])
+    print(f" {'Best Strike Rate':<22}: {best_sr} ({results[best_sr]["strike_rate"]})")
+
+    #most runs
+    most_runs = max(results, key=lambda x: results[x]["runs"] )
+    print(f" {'Most Runs':<22}: {most_runs} ({results[most_runs]['runs']})")
+
+    #most sixes
+    most_6s = max(results, key=lambda x: results[x]["sixes"])
+    print(f" {'Most Sixes':<22}: {most_6s} ({results[most_6s]['sixes']})")
+
+    #most fours
+    most_4s = max(results, key=lambda x: results[x]["fours"])
+    print(f" {'Most Fours':<22}: {most_4s} ({results[most_4s]['fours']})")
+
+    #lowest dot ball %
+    least_dot = min(results, key=lambda x: results[x]["dot_pct"])
+    print(f" {'Least Dot Balls':<22}: {least_dot} ({results[least_dot]['dot_pct']}%)")
+
+    #Highest Boundary %
+    highest_bndry = max(results, key=lambda x: results[x]["boundary_pct"])
+    print(f" {'Most Boundaries ':<22}: {highest_bndry} ({results[highest_bndry]['boundary_pct']}%)")
+
+    #most consistent
+    most_consistent = min(results, key=lambda x: results[x]["consistency_score"])
+    print(f" {'Most Consistent':<22}: {most_consistent} (std={results[most_consistent]['consistency_score']})")
+
+    #most erratic
+    most_erratic    = max(results, key=lambda x: results[x]["consistency_score"])
+    print(f" {'Most Erratic':<22}: {most_erratic} (std={results[most_erratic]['consistency_score']})")
+
+    best_finisher = max(results, key=lambda x: results[x]["pressure_index"])
+    print(f"\n {'Pressure/Acceleration':^48}")
+    print(f" {'-'*48}")
+    
+    for name, s in sorted(results.items(), key=lambda x: x[1]["pressure_index"], reverse=True):
+        direction = "↑ Accelerates" if s["pressure_index"] > 1 else "↓ Slows down"
+        print(
+            f"  {name:<10}  First10={s['first_10_runs']:>3}  "
+            f"Last10={s['last_10_runs']:>3}  "
+            f"PressIdx={s['pressure_index']:>5}  {direction}"
+        )
+ 
+    print(f"{'='*50}")
+    
+   
+print_awards(results)
+
+#Team analysis
+
+def team_analysis(batsmen):
+    print(f"\n{'='*50}")
+    print(f"{'TEAM ANALYSIS (2D NumPy)':<45}")
+    print(f"{'='*50}")
+
+    # Stack all ball arrays into a 2D array (5 batsman * 29 balls)
+    valid_array = [b[b>=0] for b in batsmen.values()]
+    team_matrix = np.array(valid_array)
+
+    print(f"Matrix shape : {team_matrix.shape} (batsmen x balls)")
+    
+    #per batsmen run
+    runs_per_batsman = np.sum(team_matrix, axis=1)
+    print(f"Runs per batter: {runs_per_batsman}")
+
+    #avg per ball position
+    avg_per_position = np.round(np.mean(team_matrix, axis=0),2)
+    print(f"Average per ball : {avg_per_position}")
+
+    # Team Total
+    total_team_runs = np.sum(team_matrix)
+    team_avg_sr = np.round(np.mean([results[n]['strike_rate'] for n in results]),2)
+    total_sixes      = np.sum(team_matrix == 6)
+    total_fours      = np.sum(team_matrix == 4)
+    total_dots       = np.sum(team_matrix == 0)    
+
+    print(f"\nTeam total runs : {total_team_runs}")
+    print(f"Team avg SR     : {team_avg_sr}")
+    print(f"Total 6s        : {total_sixes}")
+    print(f"Total 4s        : {total_fours}")
+    print(f"Total dot balls : {total_dots}")
+
+    # Find which ball position (1-29) scored most on average
+    best_position = np.argmax(avg_per_position) + 1
+    print(f"Highest avg ball: Ball #{best_position} (avg {avg_per_position[best_position-1]} runs)")
+    print(f"{'='*45}")
+
+team_analysis(batsmen)
+
+def save_report(results):
+    sorted_results = dict(
+        sorted(results.items(), key=lambda x: x[1]["strike_rate"], reverse=True)
+    )
+
+    with open("batting_report.txt", "w") as f:
+        f.write("IPL BATTING STATS REPORT\n")
+        f.write("=" * 60 + "\n\n")
+
+        for name, s in sorted_results.items():
+            f.write(f"Batsman      : {name}\n")
+            f.write(f"Runs         : {s['runs']}\n")
+            f.write(f"Balls Faced  : {s['balls_faced']}\n")
+            f.write(f"Strike Rate  : {s['strike_rate']}\n")
+            f.write(f"4s / 6s      : {s['fours']} / {s['sixes']}\n")
+            f.write(f"Dot Ball %   : {s['dot_pct']}%\n")
+            f.write(f"Boundary %   : {s['boundary_pct']}%\n")
+            f.write(f"Best Ball #      : {s['best_ball_num']}\n")                  # Feature 2
+            f.write(f"Pressure Index   : {s['pressure_index']} "                  # Feature 3
+                    f"(F10={s['first_10_runs']} / L10={s['last_10_runs']})\n")
+            f.write("-" * 40 + "\n")
+
+    print(f"\nReport saved to batting_report.txt")
+
+save_report(results)
+
+if __name__ == "__main__":
+    print_scorecard(results)
+    print_awards(results)
+    team_analysis(batsmen)
+    save_report(results)
+    print("\nAnalysis complete.")
+
+
+          
+
+
+
+
